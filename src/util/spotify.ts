@@ -1,6 +1,7 @@
 import { SPOTIFY_CLIENT_ID, REDIRECT_URL } from "../data/config.ts";
 
 const TOKEN_ENDPOINT = "https://accounts.spotify.com/api/token";
+let isFetchingToken = false;
 
 export async function checkSpotifyAccessToken(): Promise<void> {
   const spotifyCode = window.localStorage.getItem("spotifyCode");
@@ -8,7 +9,12 @@ export async function checkSpotifyAccessToken(): Promise<void> {
     "spotifyCodeVerifier",
   );
   const spotifyAccessToken = window.localStorage.getItem("spotifyAccessToken");
-  if (spotifyAccessToken || !spotifyCode || !spotifyCodeVerifier) {
+  if (
+    spotifyAccessToken ||
+    !spotifyCode ||
+    !spotifyCodeVerifier ||
+    isFetchingToken
+  ) {
     return;
   }
 
@@ -42,6 +48,7 @@ export async function refreshToken(): Promise<void> {
 }
 
 async function fetchToken(body: URLSearchParams): Promise<void> {
+  isFetchingToken = true;
   try {
     const response = await fetch(TOKEN_ENDPOINT, {
       method: "POST",
@@ -67,7 +74,9 @@ async function fetchToken(body: URLSearchParams): Promise<void> {
         "spotifyAccessTokenExpiresAt",
         String(parseInt(String(data.expires_in)) * 1000 + Date.now()),
       );
-      window.localStorage.setItem("spotifyRefreshToken", data.refresh_token);
+      if (data.refresh_token) {
+        window.localStorage.setItem("spotifyRefreshToken", data.refresh_token);
+      }
     } else {
       throw new Error("Failed to retrieve access token");
     }
@@ -76,5 +85,9 @@ async function fetchToken(body: URLSearchParams): Promise<void> {
     window.localStorage.removeItem("spotifyAccessTokenExpiresAt");
     window.localStorage.removeItem("spotifyRefreshToken");
     console.error("Error fetching Spotify access token:", error);
+  } finally {
+    window.localStorage.removeItem("spotifyCode");
+    window.localStorage.removeItem("spotifyCodeVerifier");
+    isFetchingToken = false;
   }
 }

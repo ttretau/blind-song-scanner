@@ -18,7 +18,7 @@ export const Equalizer: React.FC = () => (
     {[...Array(16)].map((_, i) => (
       <div
         key={i}
-        className="w-3 bg-gradient-to-t from-[#1DB954] to-[#1ed760] rounded-full transform-gpu"
+        className="w-3 bg-linear-to-t from-[#1DB954] to-[#1ed760] rounded-full transform-gpu"
         style={{
           height: `${Math.max(15, Math.random() * 100)}%`,
           animation: `equalizer 1s ease-in-out ${i * 0.1}s infinite alternate`,

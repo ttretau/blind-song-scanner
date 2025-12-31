@@ -18,7 +18,7 @@ export const ErrorView: React.FC<ErrorViewProps> = ({ onRetry }) => (
         The scanned QR code is not a valid Spotify track link. <br />
         Please try scanning a Spotify song link code:
       </p>
-      <div className="bg-gray-900 p-1 mb-8 rounded">
+      <div className="bg-gray-900 p-1 mb-8 rounded-sm">
         <p className="font-light text-gray-300 text-center max-w-md">
           https://open.spotify.com/track/...
         </p>
